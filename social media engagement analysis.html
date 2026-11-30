@@ -1,0 +1,812 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Social Media Engagement Analysis Report</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.6;color:#1f2328;background:#f7f8fa}
+  .page{max-width:1000px;margin:0 auto;padding:40px 24px}
+
+  /* ── Header ── */
+  .report-header{background:linear-gradient(135deg,#1e2761 0%,#3b82d4 100%);color:#fff;border-radius:12px;padding:32px 36px;margin-bottom:32px}
+  .report-header h1{font-size:26px;font-weight:700;margin-bottom:6px}
+  .report-header p{font-size:13px;opacity:.85;margin-bottom:14px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap}
+  .badge{padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.3)}
+  .badge.ok{background:rgba(34,197,94,.3);border-color:rgba(34,197,94,.5)}
+
+  /* ── Section ── */
+  h2{font-size:17px;font-weight:700;color:#1f2328;margin:36px 0 10px;padding-bottom:8px;border-bottom:2px solid #e5e7eb;display:flex;align-items:center;gap:8px}
+  h2 .sec-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#3b82d4;color:#fff;font-size:12px;font-weight:700;flex-shrink:0}
+  h3{font-size:13px;font-weight:600;color:#1f2328;margin:18px 0 8px}
+  .section-intro{color:#57606a;font-size:13px;margin-bottom:14px}
+
+  /* ── KPI Grid ── */
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;margin:14px 0}
+  .kpi{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:16px;text-align:center}
+  .kpi-icon{font-size:20px;margin-bottom:4px}
+  .kpi-label{font-size:11px;color:#57606a;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+  .kpi-value{font-size:22px;font-weight:700;color:#1f2328;line-height:1.2}
+  .kpi-sub{font-size:11px;color:#57606a;margin-top:3px}
+
+  /* ── Cards / Boxes ── */
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:20px;margin-bottom:14px}
+  .insight{background:#f0f7ff;border-left:3px solid #3b82d4;border-radius:0 8px 8px 0;padding:12px 16px;margin:12px 0;font-size:13px}
+  .warn{background:#fffbf0;border-left:3px solid #e9a000;border-radius:0 8px 8px 0;padding:12px 16px;margin:10px 0;font-size:13px}
+  .success{background:#f0fdf4;border-left:3px solid #22c55e;border-radius:0 8px 8px 0;padding:12px 16px;margin:10px 0;font-size:13px}
+
+  /* ── Tables ── */
+  .table-wrap{overflow-x:auto;margin:10px 0}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{background:#f7f8fa;text-align:left;padding:9px 11px;font-weight:600;border-bottom:2px solid #e5e7eb;color:#57606a;font-size:11px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+  td{padding:8px 11px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#fafbfc}
+  .rank-1{background:#fffbeb !important}
+  .rank-last{background:#fff5f5 !important}
+
+  /* ── Code blocks ── */
+  pre{background:#1e2761;color:#e0e8ff;border-radius:8px;padding:14px 16px;font-size:12px;line-height:1.6;overflow-x:auto;white-space:pre-wrap;font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;margin:8px 0}
+  pre .kw{color:#7dd3fc}
+  pre .fn{color:#86efac}
+  pre .cm{color:#94a3b8}
+  code{background:#f1f5f9;padding:2px 6px;border-radius:4px;font-size:12px;font-family:"SFMono-Regular",Consolas,monospace}
+
+  /* ── Tags / Pills ── */
+  .tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;margin:1px}
+  .t-ig{background:#fce7f3;color:#9c3273}
+  .t-yt{background:#fce8e6;color:#c5221f}
+  .t-fb{background:#e8f0fe;color:#1a56db}
+  .t-reel{background:#f3e8ff;color:#7c3aed}
+  .t-video{background:#fef3c7;color:#92400e}
+  .t-short{background:#fce8e6;color:#c5221f}
+  .t-image{background:#e0f2fe;color:#0369a1}
+  .pill{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600}
+  .pill-green{background:#dcfce7;color:#166534}
+  .pill-red{background:#fee2e2;color:#991b1b}
+  .pill-blue{background:#dbeafe;color:#1e40af}
+  .pill-purple{background:#ede9fe;color:#5b21b6}
+
+  /* ── Charts (SVG) ── */
+  .chart-container{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:20px;margin-bottom:14px}
+  .chart-title{font-size:13px;font-weight:600;color:#1f2328;margin-bottom:12px}
+  .chart-sub{font-size:11px;color:#57606a;margin-top:8px}
+  svg{max-width:100%;height:auto;overflow:visible}
+
+  /* ── Bar rows ── */
+  .bar-row{display:flex;align-items:center;gap:10px;margin:5px 0}
+  .bar-label{font-size:12px;color:#57606a;min-width:90px}
+  .bar-track{flex:1;background:#f0f0f0;border-radius:6px;height:16px;overflow:hidden}
+  .bar-fill{height:16px;border-radius:6px;transition:width .3s}
+  .bar-val{font-size:12px;font-weight:700;color:#1f2328;min-width:55px;text-align:right}
+
+  /* ── Two columns ── */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  @media(max-width:640px){.two-col,.three-col{grid-template-columns:1fr}}
+
+  /* ── Recommendation list ── */
+  .rec{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid #f0f0f0}
+  .rec:last-child{border-bottom:none}
+  .rec-num{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:#3b82d4;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .rec-text{font-size:13px;color:#1f2328;line-height:1.6}
+  .rec-text strong{color:#1f2328}
+
+  /* ── Corr heatmap cells ── */
+  .h-dark{background:#1a56db;color:#fff;padding:4px 6px;border-radius:4px;font-size:12px;font-weight:700;display:inline-block}
+  .h-med{background:#7db8e8;color:#fff;padding:4px 6px;border-radius:4px;font-size:12px;font-weight:600;display:inline-block}
+  .h-low{background:#dbeafe;color:#1e40af;padding:4px 6px;border-radius:4px;font-size:12px;display:inline-block}
+  .h-neg{background:#fee2e2;color:#991b1b;padding:4px 6px;border-radius:4px;font-size:12px;display:inline-block}
+  .h-zero{background:#f3f4f6;color:#6b7280;padding:4px 6px;border-radius:4px;font-size:12px;display:inline-block}
+
+  /* ── Conclusion table ── */
+  .conclusion-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+  .con-card{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:14px}
+  .con-card-label{font-size:11px;color:#57606a;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+  .con-card-best{font-size:13px;font-weight:700;color:#166534;margin-bottom:2px}
+  .con-card-worst{font-size:13px;font-weight:700;color:#991b1b}
+
+  footer{text-align:center;font-size:12px;color:#57606a;margin-top:48px;padding-top:16px;border-top:1px solid #e5e7eb}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ═══════════════════════════════════════════
+     HEADER
+══════════════════════════════════════════════ -->
+<div class="report-header">
+  <h1>📊 Social Media Engagement Analysis Report</h1>
+  <p>Dataset: 15 Posts &nbsp;·&nbsp; 3 Platforms (Instagram, YouTube, Facebook) &nbsp;·&nbsp; Nov 1–15, 2026<br>
+     Tools: Python (Pandas, NumPy, Scikit-learn) + SQL (SQLite) + Data Visualization</p>
+  <div class="badges">
+    <span class="badge ok">✓ Zero Null Values</span>
+    <span class="badge ok">✓ No Duplicate Posts</span>
+    <span class="badge ok">✓ No Negative Values</span>
+    <span class="badge">15 Posts Analyzed</span>
+    <span class="badge">14 Columns</span>
+    <span class="badge">4 Content Types</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 1 — OVERALL KPIs
+══════════════════════════════════════════════ -->
+<h2><span class="sec-num">1</span> Overall Engagement Analysis</h2>
+<p class="section-intro">SQL <code>SUM()</code>, <code>AVG()</code>, <code>MIN()</code>, <code>MAX()</code> aggregates across all 15 posts using an in-memory SQLite database.</p>
+
+<pre><span class="kw">SELECT</span>
+    <span class="fn">COUNT</span>(*)                        <span class="kw">AS</span> total_posts,
+    <span class="fn">SUM</span>(Total_Engagement)           <span class="kw">AS</span> total_engagement,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(Engagement_Rate), 4)  <span class="kw">AS</span> avg_eng_rate,
+    <span class="fn">SUM</span>(Likes)                      <span class="kw">AS</span> total_likes,
+    <span class="fn">SUM</span>(Comments)                   <span class="kw">AS</span> total_comments,
+    <span class="fn">SUM</span>(Shares)                     <span class="kw">AS</span> total_shares,
+    <span class="fn">SUM</span>(Views)                      <span class="kw">AS</span> total_views,
+    <span class="fn">MIN</span>(Engagement_Rate)            <span class="kw">AS</span> min_eng_rate,
+    <span class="fn">MAX</span>(Engagement_Rate)            <span class="kw">AS</span> max_eng_rate
+<span class="kw">FROM</span> posts;</pre>
+
+<div class="kpi-grid">
+  <div class="kpi"><div class="kpi-icon">📝</div><div class="kpi-label">Total Posts</div><div class="kpi-value">15</div><div class="kpi-sub">Analyzed</div></div>
+  <div class="kpi"><div class="kpi-icon">🔥</div><div class="kpi-label">Total Engagement</div><div class="kpi-value" style="font-size:19px">17,720</div><div class="kpi-sub">Likes + Comments + Shares</div></div>
+  <div class="kpi"><div class="kpi-icon">📈</div><div class="kpi-label">Avg Eng. Rate</div><div class="kpi-value">9.85%</div><div class="kpi-sub">Range: 8.50–11.54%</div></div>
+  <div class="kpi"><div class="kpi-icon">❤️</div><div class="kpi-label">Total Likes</div><div class="kpi-value" style="font-size:19px">15,400</div><div class="kpi-sub">86.9% of engagements</div></div>
+  <div class="kpi"><div class="kpi-icon">💬</div><div class="kpi-label">Total Comments</div><div class="kpi-value">1,275</div><div class="kpi-sub">7.2% of engagements</div></div>
+  <div class="kpi"><div class="kpi-icon">🔁</div><div class="kpi-label">Total Shares</div><div class="kpi-value">1,045</div><div class="kpi-sub">5.9% of engagements</div></div>
+  <div class="kpi"><div class="kpi-icon">👁️</div><div class="kpi-label">Total Views</div><div class="kpi-value" style="font-size:19px">180,000</div><div class="kpi-sub">12,000 avg / post</div></div>
+  <div class="kpi"><div class="kpi-icon">🏆</div><div class="kpi-label">Peak Rate</div><div class="kpi-value" style="color:#166534">11.54%</div><div class="kpi-sub">Post #3 · Instagram Reel</div></div>
+</div>
+
+<!-- Pie Chart: Engagement Distribution -->
+<div class="chart-container">
+  <div class="chart-title">Engagement Distribution — Likes vs Comments vs Shares</div>
+  <svg viewBox="0 0 480 200" style="max-width:480px;display:block;margin:0 auto">
+    <!-- Pie: Likes=86.9% (312.84°), Comments=7.2% (25.92°), Shares=5.9% (21.24°) -->
+    <!-- Center (160,100) r=85 -->
+    <!-- Likes: 0° → 312.84° (large arc) start=(160,15), end=(160+85*cos(-47.16°), 100+85*sin(-47.16°)) = (160+57.9, 100-62.3) = (217.9, 37.7) -->
+    <path d="M160,100 L160,15 A85,85 0 1,1 217.9,37.7 Z" fill="#3b82d4"/>
+    <!-- Comments: 312.84° → 338.76° start=(217.9,37.7), end=(160+85*cos(-21.24°), 100+85*sin(-21.24°))=(160+79.3,100-30.7)=(239.3,69.3) -->
+    <path d="M160,100 L217.9,37.7 A85,85 0 0,1 239.3,69.3 Z" fill="#7c5cd8"/>
+    <!-- Shares: 338.76° → 360° start=(239.3,69.3), end=(160,15) -->
+    <path d="M160,100 L239.3,69.3 A85,85 0 0,1 160,15 Z" fill="#e9a000"/>
+    <!-- Legend -->
+    <rect x="300" y="60" width="13" height="13" fill="#3b82d4" rx="2"/>
+    <text x="318" y="71" font-size="13" fill="#1f2328" font-family="system-ui">Likes</text>
+    <text x="318" y="84" font-size="11" fill="#57606a" font-family="system-ui">15,400 &nbsp;(86.9%)</text>
+    <rect x="300" y="96" width="13" height="13" fill="#7c5cd8" rx="2"/>
+    <text x="318" y="107" font-size="13" fill="#1f2328" font-family="system-ui">Comments</text>
+    <text x="318" y="120" font-size="11" fill="#57606a" font-family="system-ui">1,275 &nbsp;(7.2%)</text>
+    <rect x="300" y="132" width="13" height="13" fill="#e9a000" rx="2"/>
+    <text x="318" y="143" font-size="13" fill="#1f2328" font-family="system-ui">Shares</text>
+    <text x="318" y="156" font-size="11" fill="#57606a" font-family="system-ui">1,045 &nbsp;(5.9%)</text>
+    <text x="160" y="186" text-anchor="middle" font-size="11" fill="#57606a" font-family="system-ui">Total: 17,720 engagements</text>
+  </svg>
+  <p class="chart-sub">Likes dominate at 86.9%. Shares (5.9%) are the rarest action — and the most viral — making them a key quality signal for a post's amplification potential.</p>
+</div>
+
+<!-- Descriptive Stats -->
+<h3>Descriptive Statistics (Python — Pandas / NumPy)</h3>
+<pre><span class="cm"># df.describe() — key numeric columns</span>
+df[[<span class="kw">"Likes"</span>,<span class="kw">"Comments"</span>,<span class="kw">"Shares"</span>,<span class="kw">"Views"</span>,<span class="kw">"Total_Engagement"</span>,<span class="kw">"Engagement_Rate"</span>]].describe()</pre>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Metric</th><th>Count</th><th>Mean</th><th>Std Dev</th><th>Min</th><th>25%</th><th>Median</th><th>75%</th><th>Max</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Likes</strong></td><td>15</td><td>1,026.7</td><td>541.1</td><td>300</td><td>550</td><td>950</td><td>1,450</td><td>2,000</td></tr>
+    <tr><td><strong>Comments</strong></td><td>15</td><td>85.0</td><td>46.5</td><td>25</td><td>47.5</td><td>80</td><td>115</td><td>180</td></tr>
+    <tr><td><strong>Shares</strong></td><td>15</td><td>69.7</td><td>43.6</td><td>15</td><td>32.5</td><td>65</td><td>97.5</td><td>160</td></tr>
+    <tr><td><strong>Views</strong></td><td>15</td><td>12,000</td><td>6,679</td><td>4,000</td><td>6,500</td><td>10,000</td><td>16,500</td><td>25,000</td></tr>
+    <tr><td><strong>Total Engagement</strong></td><td>15</td><td>1,181.3</td><td>630.7</td><td>340</td><td>630</td><td>1,095</td><td>1,667.5</td><td>2,340</td></tr>
+    <tr><td><strong>Engagement Rate %</strong></td><td>15</td><td>9.85</td><td>0.79</td><td>8.50</td><td>9.39</td><td>9.73</td><td>10.19</td><td>11.54</td></tr>
+    <tr><td><strong>Hashtag Count</strong></td><td>15</td><td>5.2</td><td>1.97</td><td>2</td><td>4</td><td>5</td><td>6.5</td><td>9</td></tr>
+    <tr><td><strong>Followers</strong></td><td>15</td><td>18,767</td><td>7,203</td><td>9,000</td><td>13,250</td><td>17,000</td><td>23,500</td><td>32,000</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="insight">
+  <strong>Insight:</strong> The average engagement rate of <strong>9.85%</strong> across all platforms is well above typical social media benchmarks (1–3%). The standard deviation of Engagement Rate (0.79%) is narrow, indicating consistent performance, while Total Engagement shows higher variance (std = 630.7) driven by platform size differences.
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 2 — PLATFORM ANALYSIS
+══════════════════════════════════════════════ -->
+<h2><span class="sec-num">2</span> Platform-wise Engagement Analysis</h2>
+<p class="section-intro">SQL <code>GROUP BY Platform</code> with multi-metric aggregation, ordered by total engagement.</p>
+
+<pre><span class="kw">SELECT</span> Platform, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> posts,
+    <span class="fn">SUM</span>(Total_Engagement) <span class="kw">AS</span> total_eng,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(Engagement_Rate),2) <span class="kw">AS</span> avg_rate,
+    <span class="fn">SUM</span>(Likes) <span class="kw">AS</span> likes, <span class="fn">SUM</span>(Comments) <span class="kw">AS</span> comments,
+    <span class="fn">SUM</span>(Shares) <span class="kw">AS</span> shares, <span class="fn">SUM</span>(Views) <span class="kw">AS</span> views
+<span class="kw">FROM</span> posts
+<span class="kw">GROUP BY</span> Platform
+<span class="kw">ORDER BY</span> total_eng <span class="kw">DESC</span>;</pre>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Platform</th><th>Posts</th><th>Total Engagement</th><th>Avg Rate %</th><th>Total Likes</th><th>Total Comments</th><th>Total Shares</th><th>Total Views</th></tr></thead>
+  <tbody>
+    <tr class="rank-1">
+      <td><span class="tag t-yt">YouTube</span></td><td>4</td>
+      <td><strong>7,980</strong> <span class="pill pill-green">Highest Volume</span></td>
+      <td>9.39%</td><td>6,900</td><td>580</td><td>500</td><td>85,000</td>
+    </tr>
+    <tr>
+      <td><span class="tag t-ig">Instagram</span></td><td>6</td>
+      <td><strong>6,420</strong></td>
+      <td><strong style="color:#166534">10.41%</strong> <span class="pill pill-green">Best Rate</span></td>
+      <td>5,600</td><td>455</td><td>365</td><td>61,000</td>
+    </tr>
+    <tr class="rank-last">
+      <td><span class="tag t-fb">Facebook</span></td><td>5</td>
+      <td><strong>3,320</strong> <span class="pill pill-red">Lowest</span></td>
+      <td>9.56%</td><td>2,900</td><td>240</td><td>180</td><td>34,000</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- Platform bar charts -->
+<div class="two-col" style="margin-top:14px">
+  <div class="chart-container" style="margin-bottom:0">
+    <div class="chart-title">Total Engagement by Platform</div>
+    <div class="bar-row"><span class="bar-label">YouTube</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#c5221f"></div></div><span class="bar-val">7,980</span></div>
+    <div class="bar-row"><span class="bar-label">Instagram</span><div class="bar-track"><div class="bar-fill" style="width:80.5%;background:#9c3273"></div></div><span class="bar-val">6,420</span></div>
+    <div class="bar-row"><span class="bar-label">Facebook</span><div class="bar-track"><div class="bar-fill" style="width:41.6%;background:#1a56db"></div></div><span class="bar-val">3,320</span></div>
+  </div>
+  <div class="chart-container" style="margin-bottom:0">
+    <div class="chart-title">Avg Engagement Rate by Platform</div>
+    <div class="bar-row"><span class="bar-label">Instagram</span><div class="bar-track"><div class="bar-fill" style="width:92%;background:#9c3273"></div></div><span class="bar-val">10.41%</span></div>
+    <div class="bar-row"><span class="bar-label">Facebook</span><div class="bar-track"><div class="bar-fill" style="width:85%;background:#1a56db"></div></div><span class="bar-val">9.56%</span></div>
+    <div class="bar-row"><span class="bar-label">YouTube</span><div class="bar-track"><div class="bar-fill" style="width:83%;background:#c5221f"></div></div><span class="bar-val">9.39%</span></div>
+  </div>
+</div>
+
+<!-- Platform SVG bar chart -->
+<div class="chart-container">
+  <div class="chart-title">Platform Comparison — Total Engagement (Bar Chart)</div>
+  <svg viewBox="0 0 620 210" style="max-width:620px;display:block;margin:0 auto">
+    <line x1="80" y1="20" x2="80" y2="160" stroke="#e5e7eb" stroke-width="1.5"/>
+    <line x1="80" y1="160" x2="590" y2="160" stroke="#e5e7eb" stroke-width="1.5"/>
+    <line x1="80" y1="40" x2="590" y2="40" stroke="#f0f0f0" stroke-dasharray="4"/>
+    <line x1="80" y1="80" x2="590" y2="80" stroke="#f0f0f0" stroke-dasharray="4"/>
+    <line x1="80" y1="120" x2="590" y2="120" stroke="#f0f0f0" stroke-dasharray="4"/>
+    <text x="72" y="43" text-anchor="end" font-size="10" fill="#57606a" font-family="system-ui">7.5K</text>
+    <text x="72" y="83" text-anchor="end" font-size="10" fill="#57606a" font-family="system-ui">5K</text>
+    <text x="72" y="123" text-anchor="end" font-size="10" fill="#57606a" font-family="system-ui">2.5K</text>
+    <text x="72" y="163" text-anchor="end" font-size="10" fill="#57606a" font-family="system-ui">0</text>
+    <!-- YouTube: 7980/8000*120=119.7 → y=40.3 -->
+    <rect x="120" y="40.3" width="90" height="119.7" fill="#c5221f" opacity="0.85" rx="4"/>
+    <text x="165" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#c5221f" font-family="system-ui">7,980</text>
+    <text x="165" y="178" text-anchor="middle" font-size="13" fill="#1f2328" font-family="system-ui">YouTube</text>
+    <!-- Instagram: 6420/8000*120=96.3 → y=63.7 -->
+    <rect x="270" y="63.7" width="90" height="96.3" fill="#9c3273" opacity="0.85" rx="4"/>
+    <text x="315" y="57" text-anchor="middle" font-size="12" font-weight="700" fill="#9c3273" font-family="system-ui">6,420</text>
+    <text x="315" y="178" text-anchor="middle" font-size="13" fill="#1f2328" font-family="system-ui">Instagram</text>
+    <!-- Facebook: 3320/8000*120=49.8 → y=110.2 -->
+    <rect x="420" y="110.2" width="90" height="49.8" fill="#1a56db" opacity="0.85" rx="4"/>
+    <text x="465" y="104" text-anchor="middle" font-size="12" font-weight="700" fill="#1a56db" font-family="system-ui">3,320</text>
+    <text x="465" y="178" text-anchor="middle" font-size="13" fill="#1f2328" font-family="system-ui">Facebook</text>
+  </svg>
+  <p class="chart-sub">YouTube leads in raw engagement volume (7,980) with just 4 posts, while Facebook's 5 posts produce only 3,320. Instagram's 6 posts generate 6,420 with the best per-post average rate.</p>
+</div>
+
+<!-- Platform Pie -->
+<div class="chart-container">
+  <div class="chart-title">Platform Share of Total Engagement (Pie Chart)</div>
+  <svg viewBox="0 0 480 200" style="max-width:480px;display:block;margin:0 auto">
+    <!-- YouTube 45.0% = 162°, Instagram 36.2% = 130.3°, Facebook 18.7% = 67.3° -->
+    <!-- center 160,100 r=85 -->
+    <!-- YT: 0→162° end=(160+85cos162°,100+85sin162°)=(160-80.8,100+26.2)=(79.2,126.2) -->
+    <path d="M160,100 L160,15 A85,85 0 0,1 79.2,126.2 Z" fill="#c5221f" opacity="0.9"/>
+    <!-- IG: 162→292.3° (130.3°>180→large arc=1) end=(160+85cos292.3°,100+85sin292.3°)=(160+32.4,100-78.7)=(192.4,21.3) -->
+    <path d="M160,100 L79.2,126.2 A85,85 0 1,1 192.4,21.3 Z" fill="#9c3273" opacity="0.9"/>
+    <!-- FB: 292.3→360° end=(160,15) -->
+    <path d="M160,100 L192.4,21.3 A85,85 0 0,1 160,15 Z" fill="#1a56db" opacity="0.9"/>
+    <!-- Inner circle for donut look -->
+    <circle cx="160" cy="100" r="38" fill="#fff"/>
+    <text x="160" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#1f2328" font-family="system-ui">17,720</text>
+    <text x="160" y="110" text-anchor="middle" font-size="10" fill="#57606a" font-family="system-ui">Total Eng.</text>
+    <!-- Legend -->
+    <rect x="300" y="55" width="13" height="13" fill="#c5221f" rx="2"/>
+    <text x="318" y="66" font-size="13" fill="#1f2328" font-family="system-ui">YouTube</text>
+    <text x="318" y="79" font-size="11" fill="#57606a" font-family="system-ui">7,980 &nbsp;(45.0%)</text>
+    <rect x="300" y="92" width="13" height="13" fill="#9c3273" rx="2"/>
+    <text x="318" y="103" font-size="13" fill="#1f2328" font-family="system-ui">Instagram</text>
+    <text x="318" y="116" font-size="11" fill="#57606a" font-family="system-ui">6,420 &nbsp;(36.2%)</text>
+    <rect x="300" y="129" width="13" height="13" fill="#1a56db" rx="2"/>
+    <text x="318" y="140" font-size="13" fill="#1f2328" font-family="system-ui">Facebook</text>
+    <text x="318" y="153" font-size="11" fill="#57606a" font-family="system-ui">3,320 &nbsp;(18.7%)</text>
+  </svg>
+</div>
+
+<div class="insight">
+  <strong>Insight:</strong> YouTube commands 45% of total engagement with the fewest posts (4), driven by its large follower base (25K–32K per account). However, <strong>Instagram leads in engagement rate (10.41%)</strong> — its audience interacts more actively per follower. Facebook's 5 posts produce only 18.7% share, pulled down by Image-heavy content and smaller follower counts (9K–22K).
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 3 — CONTENT TYPE ANALYSIS
+══════════════════════════════════════════════ -->
+<h2><span class="sec-num">3</span> Content Type Analysis</h2>
+<p class="section-intro">Comparing Images, Videos, Reels, and Shorts using SQL <code>GROUP BY Content_Type</code> and Python aggregations.</p>
+
+<pre><span class="kw">SELECT</span> Content_Type, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> posts,
+    <span class="fn">SUM</span>(Total_Engagement) <span class="kw">AS</span> total_engagement,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(Engagement_Rate),2) <span class="kw">AS</span> avg_rate,
+    <span class="fn">SUM</span>(Views) <span class="kw">AS</span> total_views
+<span class="kw">FROM</span> posts
+<span class="kw">GROUP BY</span> Content_Type
+<span class="kw">ORDER BY</span> total_engagement <span class="kw">DESC</span>;</pre>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Content Type</th><th>Posts</th><th>Total Engagement</th><th>Avg Eng. Rate %</th><th>Total Likes</th><th>Total Comments</th><th>Total Shares</th><th>Total Views</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="tag t-video">Video</span></td><td>5</td>
+      <td><strong>6,600</strong></td><td>9.86%</td><td>5,700</td><td>485</td><td>415</td><td>68,000</td>
+    </tr>
+    <tr class="rank-1">
+      <td><span class="tag t-reel">Reel</span></td><td>4</td>
+      <td><strong>5,350</strong></td>
+      <td><strong style="color:#166534">10.73%</strong> <span class="pill pill-green">Best Rate</span></td>
+      <td>4,650</td><td>380</td><td>320</td><td>50,000</td>
+    </tr>
+    <tr>
+      <td><span class="tag t-short">Short</span></td><td>2</td>
+      <td><strong>3,910</strong></td><td>9.30%</td><td>3,400</td><td>280</td><td>230</td><td>42,000</td>
+    </tr>
+    <tr class="rank-last">
+      <td><span class="tag t-image">Image</span></td><td>4</td>
+      <td><strong>1,860</strong> <span class="pill pill-red">Lowest</span></td>
+      <td>9.25%</td><td>1,650</td><td>130</td><td>80</td><td>20,000</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- Content type column chart -->
+<div class="chart-container">
+  <div class="chart-title">Total Engagement & Avg Engagement Rate by Content Type (Column Chart)</div>
+  <svg viewBox="0 0 620 210" style="max-width:620px;display:block;margin:0 auto">
+    <line x1="80" y1="20" x2="80" y2="160" stroke="#e5e7eb"/>
+    <line x1="80" y1="160" x2="590" y2="160" stroke="#e5e7eb"/>
+    <line x1="80" y1="40" x2="590" y2="40" stroke="#f0f0f0" stroke-dasharray="4"/>
+    <line x1="80" y1="80" x2="590" y2="80" stroke="#f0f0f0" stroke-dasharray="4"/>
+    <line x1="80" y1="120" x2="590" y2="120" stroke="#f0f0f0" stroke-dasharray="4"/>
+    <text x="72" y="43" text-anchor="end" font-size="10" fill="#57606a" font-family="system-ui">6K</text>
+    <text x="72" y="83" text-anchor="end" font-size="10" fill="#57606a" font-family="system-ui">4K</text>
+    <text x="72" y="123" text-anchor="end" font-size="10" fill="#57606a" font-family="system-ui">2K</text>
+    <text x="72" y="163" text-anchor="end" font-size="10" fill="#57606a" font-family="system-ui">0</text>
+    <!-- Video: 6600/7000*120=113.1 → y=46.9 -->
+    <rect x="110" y="46.9" width="80" height="113.1" fill="#92400e" opacity="0.85" rx="4"/>
+    <text x="150" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e" font-family="system-ui">6,600</text>
+    <text x="150" y="178" text-anchor="middle" font-size="13" fill="#1f2328" font-family="system-ui">Video</text>
+    <!-- Reel: 5350/7000*120=91.7 → y=68.3 -->
+    <rect x="240" y="68.3" width="80" height="91.7" fill="#7c3aed" opacity="0.85" rx="4"/>
+    <text x="280" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="#7c3aed" font-family="system-ui">5,350</text>
+    <text x="280" y="178" text-anchor="middle" font-size="13" fill="#1f2328" font-family="system-ui">Reel</text>
+    <!-- Short: 3910/7000*120=67.0 → y=93 -->
+    <rect x="370" y="93" width="80" height="67" fill="#c5221f" opacity="0.85" rx="4"/>
+    <text x="410" y="87" text-anchor="middle" font-size="11" font-weight="700" fill="#c5221f" font-family="system-ui">3,910</text>
+    <text x="410" y="178" text-anchor="middle" font-size="13" fill="#1f2328" font-family="system-ui">Short</text>
+    <!-- Image: 1860/7000*120=31.9 → y=128.1 -->
+    <rect x="500" y="128.1" width="80" height="31.9" fill="#0369a1" opacity="0.85" rx="4"/>
+    <text x="540" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="#0369a1" font-family="system-ui">1,860</text>
+    <text x="540" y="178" text-anchor="middle" font-size="13" fill="#1f2328" font-family="system-ui">Image</text>
+  </svg>
+  <p class="chart-sub">Videos generate the most total engagement (6,600) due to higher viewership, but Reels achieve the best engagement rate (10.73%). Images lag far behind in both metrics.</p>
+</div>
+
+<div class="insight">
+  <strong>Insight:</strong> <strong>Reels are the highest-quality content format</strong> with a 10.73% avg rate and 320 total shares — the best shares-per-post ratio (80 avg). Images have the worst rate (9.25%) and virtually no shares (20 avg vs Reel's 80 avg). YouTube Shorts show the highest view counts (21,000 avg) but lag in rate (9.30%), suggesting passive viewing behavior.
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 4 — HIGH & LOW PERFORMANCE
+══════════════════════════════════════════════ -->
+<h2><span class="sec-num">4</span> High & Low Performance Analysis</h2>
+
+<div class="two-col">
+<div>
+  <h3>🏆 Top 10 Performing Posts</h3>
+  <pre style="font-size:11px"><span class="kw">SELECT</span> Post_ID, Platform, Content_Type,
+    Total_Engagement, Engagement_Rate
+<span class="kw">FROM</span> posts
+<span class="kw">ORDER BY</span> Total_Engagement <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> 10;</pre>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>#</th><th>ID</th><th>Platform</th><th>Type</th><th>Eng.</th><th>Rate%</th></tr></thead>
+    <tbody>
+      <tr style="background:#fffbeb"><td>1</td><td>10</td><td><span class="tag t-yt">YT</span></td><td><span class="tag t-video">Video</span></td><td><strong>2,340</strong></td><td>9.36</td></tr>
+      <tr><td>2</td><td>7</td><td><span class="tag t-yt">YT</span></td><td><span class="tag t-short">Short</span></td><td><strong>2,080</strong></td><td>9.45</td></tr>
+      <tr><td>3</td><td>13</td><td><span class="tag t-yt">YT</span></td><td><span class="tag t-short">Short</span></td><td><strong>1,830</strong></td><td>9.15</td></tr>
+      <tr><td>4</td><td>4</td><td><span class="tag t-yt">YT</span></td><td><span class="tag t-video">Video</span></td><td><strong>1,730</strong></td><td>9.61</td></tr>
+      <tr><td>5</td><td>11</td><td><span class="tag t-ig">IG</span></td><td><span class="tag t-reel">Reel</span></td><td><strong>1,605</strong></td><td>10.70</td></tr>
+      <tr><td>6</td><td>3</td><td><span class="tag t-ig">IG</span></td><td><span class="tag t-reel">Reel</span></td><td><strong>1,385</strong></td><td>11.54 ⭐</td></tr>
+      <tr><td>7</td><td>14</td><td><span class="tag t-ig">IG</span></td><td><span class="tag t-reel">Reel</span></td><td>1,265</td><td>9.73</td></tr>
+      <tr><td>8</td><td>6</td><td><span class="tag t-ig">IG</span></td><td><span class="tag t-reel">Reel</span></td><td>1,095</td><td>10.95</td></tr>
+      <tr><td>9</td><td>15</td><td><span class="tag t-fb">FB</span></td><td><span class="tag t-video">Video</span></td><td>975</td><td>10.26</td></tr>
+      <tr><td>10</td><td>8</td><td><span class="tag t-fb">FB</span></td><td><span class="tag t-video">Video</span></td><td>860</td><td>10.12</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+<div>
+  <h3>⚠️ Bottom 5 Performing Posts</h3>
+  <pre style="font-size:11px"><span class="kw">SELECT</span> Post_ID, Platform, Content_Type,
+    Total_Engagement, Engagement_Rate
+<span class="kw">FROM</span> posts
+<span class="kw">ORDER BY</span> Total_Engagement <span class="kw">ASC</span>
+<span class="kw">LIMIT</span> 5;</pre>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>ID</th><th>Platform</th><th>Type</th><th>Eng.</th><th>Rate%</th></tr></thead>
+    <tbody>
+      <tr style="background:#fff5f5"><td>5</td><td><span class="tag t-fb">FB</span></td><td><span class="tag t-image">Image</span></td><td><strong style="color:#991b1b">340</strong></td><td style="color:#991b1b">8.50</td></tr>
+      <tr style="background:#fff5f5"><td>12</td><td><span class="tag t-fb">FB</span></td><td><span class="tag t-image">Image</span></td><td><strong style="color:#991b1b">450</strong></td><td>9.00</td></tr>
+      <tr><td>1</td><td><span class="tag t-ig">IG</span></td><td><span class="tag t-image">Image</span></td><td>505</td><td>10.10</td></tr>
+      <tr><td>9</td><td><span class="tag t-ig">IG</span></td><td><span class="tag t-image">Image</span></td><td>565</td><td>9.42</td></tr>
+      <tr><td>2</td><td><span class="tag t-fb">FB</span></td><td><span class="tag t-video">Video</span></td><td>695</td><td>9.93</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="warn">
+    <strong>Pattern:</strong> All 4 worst posts are <strong>Image</strong> type. 3 of 5 bottom posts are on <strong>Facebook</strong>. Post #5 (Facebook Image, Promotional, only 9K followers) is the single worst performer.
+  </div>
+</div>
+</div>
+
+<h3>High Reach, Low Engagement — SQL Query</h3>
+<pre><span class="cm">-- Views above median (10,000); Engagement Rate below average (9.85%)</span>
+<span class="kw">SELECT</span> Post_ID, Platform, Content_Type, Views, Engagement_Rate
+<span class="kw">FROM</span> posts
+<span class="kw">WHERE</span> Views > 10000 <span class="kw">AND</span> Engagement_Rate < 9.85
+<span class="kw">ORDER BY</span> Views <span class="kw">DESC</span>;</pre>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Post ID</th><th>Platform</th><th>Content Type</th><th>Views</th><th>Eng. Rate %</th><th>Observation</th></tr></thead>
+  <tbody>
+    <tr><td>10</td><td><span class="tag t-yt">YouTube</span></td><td><span class="tag t-video">Video</span></td><td>25,000</td><td>9.36%</td><td>Highest reach, but below-avg engagement rate</td></tr>
+    <tr><td>7</td><td><span class="tag t-yt">YouTube</span></td><td><span class="tag t-short">Short</span></td><td>22,000</td><td>9.45%</td><td>High reach, passive audience behavior</td></tr>
+    <tr><td>13</td><td><span class="tag t-yt">YouTube</span></td><td><span class="tag t-short">Short</span></td><td>20,000</td><td>9.15%</td><td>High reach, passive audience behavior</td></tr>
+    <tr><td>4</td><td><span class="tag t-yt">YouTube</span></td><td><span class="tag t-video">Video</span></td><td>18,000</td><td>9.61%</td><td>Large audience, moderate interaction</td></tr>
+    <tr><td>14</td><td><span class="tag t-ig">Instagram</span></td><td><span class="tag t-reel">Reel</span></td><td>13,000</td><td>9.73%</td><td>Borderline — rate just below average</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Low Reach, High Engagement — SQL Query</h3>
+<pre><span class="kw">SELECT</span> Post_ID, Platform, Content_Type, Views, Engagement_Rate
+<span class="kw">FROM</span> posts
+<span class="kw">WHERE</span> Views <= 10000 <span class="kw">AND</span> Engagement_Rate >= 9.85
+<span class="kw">ORDER BY</span> Engagement_Rate <span class="kw">DESC</span>;</pre>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Post ID</th><th>Platform</th><th>Content Type</th><th>Views</th><th>Eng. Rate %</th><th>Observation</th></tr></thead>
+  <tbody>
+    <tr><td>6</td><td><span class="tag t-ig">Instagram</span></td><td><span class="tag t-reel">Reel</span></td><td>10,000</td><td><strong>10.95%</strong></td><td>Highly engaged niche audience</td></tr>
+    <tr><td>15</td><td><span class="tag t-fb">Facebook</span></td><td><span class="tag t-video">Video</span></td><td>9,500</td><td>10.26%</td><td>Strong audience quality</td></tr>
+    <tr><td>8</td><td><span class="tag t-fb">Facebook</span></td><td><span class="tag t-video">Video</span></td><td>8,500</td><td>10.12%</td><td>Strong audience quality</td></tr>
+    <tr><td>1</td><td><span class="tag t-ig">Instagram</span></td><td><span class="tag t-image">Image</span></td><td>5,000</td><td>10.10%</td><td>Small but highly interactive audience</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="insight">
+  <strong>Insight:</strong> All 4 high-reach/low-engagement posts are on <strong>YouTube</strong> — confirming it is a "reach platform" where viewers watch passively. The low-reach/high-engagement posts are mainly Instagram Reels and Facebook Videos, confirming a loyal, interactive core audience. These audiences are prime candidates for community engagement and conversion campaigns.
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 5 — PATTERN & TREND ANALYSIS
+══════════════════════════════════════════════ -->
+<h2><span class="sec-num">5</span> Pattern & Trend Analysis</h2>
+
+<!-- Time Series Line Chart -->
+<div class="chart-container">
+  <div class="chart-title">Total Engagement Over Time — Nov 1–15, 2026 (Line Chart)</div>
+  <svg viewBox="0 0 760 210" style="max-width:760px;display:block;margin:0 auto">
+    <defs>
+      <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#3b82d4" stop-opacity="0.25"/>
+        <stop offset="100%" stop-color="#3b82d4" stop-opacity="0.02"/>
+      </linearGradient>
+    </defs>
+    <line x1="50" y1="15" x2="50" y2="165" stroke="#e5e7eb"/>
+    <line x1="50" y1="165" x2="740" y2="165" stroke="#e5e7eb"/>
+    <line x1="50" y1="40" x2="740" y2="40" stroke="#f0f0f0" stroke-dasharray="3"/>
+    <line x1="50" y1="80" x2="740" y2="80" stroke="#f0f0f0" stroke-dasharray="3"/>
+    <line x1="50" y1="120" x2="740" y2="120" stroke="#f0f0f0" stroke-dasharray="3"/>
+    <text x="43" y="43" text-anchor="end" font-size="9" fill="#57606a" font-family="system-ui">2250</text>
+    <text x="43" y="83" text-anchor="end" font-size="9" fill="#57606a" font-family="system-ui">1500</text>
+    <text x="43" y="123" text-anchor="end" font-size="9" fill="#57606a" font-family="system-ui">750</text>
+    <text x="43" y="167" text-anchor="end" font-size="9" fill="#57606a" font-family="system-ui">0</text>
+    <!-- Data points (x = 50 + i*46.4, y = 165 - val/2400*150) -->
+    <!-- 505,695,1385,1730,340,1095,2080,860,565,2340,1605,450,1830,1265,975 -->
+    <!-- y values: 133.4,121.6,79.4,57.8,143.8,96.6,34.9,111.6,129.7,19.6,65.3,137.9,51.3,86.0,104.7 -->
+    <polygon
+      points="50,133.4 96.4,121.6 142.9,79.4 189.3,57.8 235.7,143.8 282.1,96.6 328.6,34.9 375,111.6 421.4,129.7 467.9,19.6 514.3,65.3 560.7,137.9 607.1,51.3 653.6,86.0 700,104.7 700,165 50,165"
+      fill="url(#areaGrad)"/>
+    <polyline
+      points="50,133.4 96.4,121.6 142.9,79.4 189.3,57.8 235.7,143.8 282.1,96.6 328.6,34.9 375,111.6 421.4,129.7 467.9,19.6 514.3,65.3 560.7,137.9 607.1,51.3 653.6,86.0 700,104.7"
+      fill="none" stroke="#3b82d4" stroke-width="2.5" stroke-linejoin="round"/>
+    <!-- Dots -->
+    <circle cx="50"   cy="133.4" r="4" fill="#3b82d4"/>
+    <circle cx="96.4" cy="121.6" r="4" fill="#3b82d4"/>
+    <circle cx="142.9" cy="79.4" r="4" fill="#3b82d4"/>
+    <circle cx="189.3" cy="57.8" r="4" fill="#3b82d4"/>
+    <circle cx="235.7" cy="143.8" r="5" fill="#c5221f"/><text x="235.7" y="158" text-anchor="middle" font-size="9" fill="#c5221f" font-family="system-ui">Low 340</text>
+    <circle cx="282.1" cy="96.6" r="4" fill="#3b82d4"/>
+    <circle cx="328.6" cy="34.9" r="6" fill="#137333" stroke="#fff" stroke-width="2"/><text x="328.6" y="25" text-anchor="middle" font-size="9" fill="#137333" font-family="system-ui">Peak 2,080</text>
+    <circle cx="375"   cy="111.6" r="4" fill="#3b82d4"/>
+    <circle cx="421.4" cy="129.7" r="4" fill="#3b82d4"/>
+    <circle cx="467.9" cy="19.6" r="6" fill="#137333" stroke="#fff" stroke-width="2"/><text x="467.9" y="13" text-anchor="middle" font-size="9" fill="#137333" font-family="system-ui">Peak 2,340</text>
+    <circle cx="514.3" cy="65.3" r="4" fill="#3b82d4"/>
+    <circle cx="560.7" cy="137.9" r="4" fill="#3b82d4"/>
+    <circle cx="607.1" cy="51.3" r="4" fill="#3b82d4"/>
+    <circle cx="653.6" cy="86.0" r="4" fill="#3b82d4"/>
+    <circle cx="700"   cy="104.7" r="4" fill="#3b82d4"/>
+    <!-- X labels -->
+    <text x="50"   y="182" text-anchor="middle" font-size="9" fill="#57606a" font-family="system-ui">01N</text>
+    <text x="142.9" y="182" text-anchor="middle" font-size="9" fill="#57606a" font-family="system-ui">03N</text>
+    <text x="235.7" y="182" text-anchor="middle" font-size="9" fill="#57606a" font-family="system-ui">05N</text>
+    <text x="328.6" y="182" text-anchor="middle" font-size="9" fill="#57606a" font-family="system-ui">07N</text>
+    <text x="421.4" y="182" text-anchor="middle" font-size="9" fill="#57606a" font-family="system-ui">09N</text>
+    <text x="514.3" y="182" text-anchor="middle" font-size="9" fill="#57606a" font-family="system-ui">11N</text>
+    <text x="607.1" y="182" text-anchor="middle" font-size="9" fill="#57606a" font-family="system-ui">13N</text>
+    <text x="700"   y="182" text-anchor="middle" font-size="9" fill="#57606a" font-family="system-ui">15N</text>
+  </svg>
+  <p class="chart-sub">Peaks on Nov 7 (2,080 — YouTube Short) and Nov 10 (2,340 — YouTube Video). Lowest on Nov 5 (340 — Facebook Image). No steady upward/downward trend — content type and platform drive engagement more than posting date.</p>
+</div>
+
+<!-- Correlation Matrix -->
+<h3>Correlation Matrix (Python — NumPy .corrcoef)</h3>
+<pre><span class="cm"># Pearson correlation between all numeric engagement metrics</span>
+df[[<span class="kw">"Likes"</span>,<span class="kw">"Comments"</span>,<span class="kw">"Shares"</span>,<span class="kw">"Views"</span>,<span class="kw">"Total_Engagement"</span>,<span class="kw">"Engagement_Rate"</span>,<span class="kw">"Hashtags_Count"</span>,<span class="kw">"Followers"</span>]].corr()</pre>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Metric</th><th>Likes</th><th>Comments</th><th>Shares</th><th>Views</th><th>Total Eng.</th><th>Eng. Rate</th><th>Hashtags</th><th>Followers</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>Likes</strong></td>
+      <td><span class="h-dark">1.000</span></td><td><span class="h-dark">0.995</span></td><td><span class="h-dark">0.991</span></td>
+      <td><span class="h-dark">0.990</span></td><td><span class="h-dark">1.000</span></td>
+      <td><span class="h-zero">0.105</span></td><td><span class="h-low">0.544</span></td><td><span class="h-med">0.866</span></td>
+    </tr>
+    <tr>
+      <td><strong>Eng. Rate</strong></td>
+      <td><span class="h-zero">0.105</span></td><td><span class="h-zero">0.092</span></td><td><span class="h-zero">0.106</span></td>
+      <td><span class="h-neg">-0.027</span></td><td><span class="h-zero">0.104</span></td>
+      <td><span class="h-dark">1.000</span></td><td><span class="h-low">0.635</span></td><td><span class="h-neg">-0.117</span></td>
+    </tr>
+    <tr>
+      <td><strong>Hashtags</strong></td>
+      <td><span class="h-low">0.544</span></td><td><span class="h-low">0.506</span></td><td><span class="h-low">0.482</span></td>
+      <td><span class="h-low">0.450</span></td><td><span class="h-low">0.537</span></td>
+      <td><span class="h-low">0.635</span></td><td><span class="h-dark">1.000</span></td><td><span class="h-zero">0.175</span></td>
+    </tr>
+    <tr>
+      <td><strong>Followers</strong></td>
+      <td><span class="h-med">0.866</span></td><td><span class="h-med">0.876</span></td><td><span class="h-med">0.862</span></td>
+      <td><span class="h-med">0.900</span></td><td><span class="h-med">0.867</span></td>
+      <td><span class="h-neg">-0.117</span></td><td><span class="h-zero">0.175</span></td><td><span class="h-dark">1.000</span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<div class="insight">
+  <strong>Key Correlations:</strong>
+  <ul style="margin:6px 0 0 18px;line-height:2">
+    <li><strong>Likes ↔ Comments (0.995), Likes ↔ Shares (0.991), Likes ↔ Views (0.990)</strong> — Nearly perfect. All engagement metrics move together.</li>
+    <li><strong>Hashtags ↔ Engagement Rate (0.635)</strong> — Strongest predictor of <em>rate</em>. More hashtags → higher engagement quality.</li>
+    <li><strong>Followers ↔ Total Engagement (0.867)</strong> — More followers = more absolute engagement.</li>
+    <li><strong>Followers ↔ Engagement Rate (−0.117)</strong> — Weak negative: larger accounts do NOT guarantee better rates.</li>
+    <li><strong>Views ↔ Engagement Rate (−0.027)</strong> — Near-zero: reach and interaction quality are independent.</li>
+  </ul>
+</div>
+
+<!-- Hashtag Impact -->
+<h3>Hashtag Count vs Engagement Rate (SQL)</h3>
+<pre><span class="kw">SELECT</span> Hashtags_Count,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(Engagement_Rate),2) <span class="kw">AS</span> avg_rate,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(Total_Engagement),0) <span class="kw">AS</span> avg_engagement
+<span class="kw">FROM</span> posts
+<span class="kw">GROUP BY</span> Hashtags_Count
+<span class="kw">ORDER BY</span> Hashtags_Count;</pre>
+
+<div class="chart-container">
+  <div class="chart-title">Hashtag Count vs Average Engagement Rate</div>
+  <div class="bar-row"><span class="bar-label">#2 hashtags</span><div class="bar-track"><div class="bar-fill" style="width:63%;background:#e5e7eb"></div></div><span class="bar-val" style="color:#991b1b">8.50%</span></div>
+  <div class="bar-row"><span class="bar-label">#3 hashtags</span><div class="bar-track"><div class="bar-fill" style="width:73%;background:#dbeafe"></div></div><span class="bar-val">9.46%</span></div>
+  <div class="bar-row"><span class="bar-label">#4 hashtags</span><div class="bar-track"><div class="bar-fill" style="width:78%;background:#93c5fd"></div></div><span class="bar-val">10.00%</span></div>
+  <div class="bar-row"><span class="bar-label">#5 hashtags</span><div class="bar-track"><div class="bar-fill" style="width:75%;background:#93c5fd"></div></div><span class="bar-val">9.63%</span></div>
+  <div class="bar-row"><span class="bar-label">#6 hashtags</span><div class="bar-track"><div class="bar-fill" style="width:75%;background:#60a5fa"></div></div><span class="bar-val">9.59%</span></div>
+  <div class="bar-row"><span class="bar-label">#7 hashtags</span><div class="bar-track"><div class="bar-fill" style="width:78%;background:#3b82f6"></div></div><span class="bar-val">10.05%</span></div>
+  <div class="bar-row"><span class="bar-label">#8 hashtags</span><div class="bar-track"><div class="bar-fill" style="width:90%;background:#1d4ed8"></div></div><span class="bar-val" style="color:#166534">11.54%</span></div>
+  <div class="bar-row"><span class="bar-label">#9 hashtags</span><div class="bar-track"><div class="bar-fill" style="width:84%;background:#1e40af"></div></div><span class="bar-val">10.70%</span></div>
+  <p class="chart-sub">NumPy correlation coefficient: r = 0.635 (moderate positive). Posts with 8–9 hashtags average 10.70%–11.54% rates vs only 8.50% for posts with 2 hashtags.</p>
+</div>
+
+<!-- Posting Time -->
+<h3>Post Timing Analysis (Python)</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Time Period</th><th>Posts</th><th>Avg Engagement Rate</th><th>Total Engagement</th></tr></thead>
+  <tbody>
+    <tr><td>Afternoon (12–5 PM)</td><td>3</td><td><strong>10.10%</strong></td><td>2,530</td></tr>
+    <tr><td>Evening (5+ PM)</td><td>8</td><td><strong>10.06%</strong></td><td>13,330</td></tr>
+    <tr class="rank-last"><td>Morning (AM)</td><td>4</td><td>9.25%</td><td>1,860</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- Content Category -->
+<h3>Content Category Performance (SQL)</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Category</th><th>Posts</th><th>Total Engagement</th><th>Avg Eng. Rate %</th></tr></thead>
+  <tbody>
+    <tr class="rank-1"><td><strong>Entertainment</strong></td><td>5</td><td>7,595</td><td><strong>10.15%</strong></td></tr>
+    <tr><td>Lifestyle</td><td>4</td><td>3,430</td><td>10.05%</td></tr>
+    <tr><td>Educational</td><td>4</td><td>5,905</td><td>9.84%</td></tr>
+    <tr class="rank-last"><td>Promotional</td><td>2</td><td>790</td><td><strong style="color:#991b1b">8.75%</strong></td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 6 — SCATTER PLOT
+══════════════════════════════════════════════ -->
+<h2><span class="sec-num">6</span> Scatter Plot — Views vs Engagement Rate</h2>
+<p class="section-intro">Each point = one post. X-axis = Views (reach), Y-axis = Engagement Rate %. Reveals whether higher reach leads to higher engagement rate. <strong>Correlation: r = −0.027 (virtually zero).</strong></p>
+
+<div class="chart-container">
+  <div class="chart-title">Scatter Plot: Views vs Engagement Rate % (by Platform)</div>
+  <svg viewBox="0 0 580 260" style="max-width:580px;display:block;margin:0 auto">
+    <line x1="60" y1="15" x2="60" y2="200" stroke="#e5e7eb"/>
+    <line x1="60" y1="200" x2="540" y2="200" stroke="#e5e7eb"/>
+    <!-- Y grid: range 8.0–12.0, height=185 → scale=(rate-8.0)/4.0*185 -->
+    <line x1="60" y1="154" x2="540" y2="154" stroke="#f0f0f0" stroke-dasharray="3"/>
+    <line x1="60" y1="108" x2="540" y2="108" stroke="#f0f0f0" stroke-dasharray="3"/>
+    <line x1="60" y1="62" x2="540" y2="62" stroke="#f0f0f0" stroke-dasharray="3"/>
+    <text x="52" y="203" text-anchor="end" font-size="9" fill="#57606a" font-family="system-ui">8.0</text>
+    <text x="52" y="157" text-anchor="end" font-size="9" fill="#57606a" font-family="system-ui">9.0</text>
+    <text x="52" y="111" text-anchor="end" font-size="9" fill="#57606a" font-family="system-ui">10.0</text>
+    <text x="52" y="65" text-anchor="end" font-size="9" fill="#57606a" font-family="system-ui">11.0</text>
+    <text x="52" y="19" text-anchor="end" font-size="9" fill="#57606a" font-family="system-ui">12.0</text>
+    <!-- X axis: range 0–26000, width=480 → x=60+(views/26000)*480 -->
+    <text x="60"  y="215" text-anchor="middle" font-size="9" fill="#57606a" font-family="system-ui">0</text>
+    <text x="150" y="215" text-anchor="middle" font-size="9" fill="#57606a" font-family="system-ui">5K</text>
+    <text x="244" y="215" text-anchor="middle" font-size="9" fill="#57606a" font-family="system-ui">10K</text>
+    <text x="338" y="215" text-anchor="middle" font-size="9" fill="#57606a" font-family="system-ui">15K</text>
+    <text x="432" y="215" text-anchor="middle" font-size="9" fill="#57606a" font-family="system-ui">20K</text>
+    <text x="540" y="215" text-anchor="middle" font-size="9" fill="#57606a" font-family="system-ui">26K</text>
+    <!-- Average rate line at 9.85%: y=200-(9.85-8.0)/4.0*185=200-85.6=114.4 -->
+    <line x1="60" y1="114.4" x2="540" y2="114.4" stroke="#e9a000" stroke-width="1.5" stroke-dasharray="6,3" opacity="0.8"/>
+    <text x="470" y="110" font-size="9" fill="#e9a000" font-family="system-ui">avg rate 9.85%</text>
+    <!-- Points: x=60+(views/26000)*480, y=200-(rate-8.0)/4.0*185 -->
+    <!-- P1: 5000,10.10 → x=152.3, y=200-96.4=103.6 (IG Image) -->
+    <circle cx="152.3" cy="103.6" r="7" fill="#9c3273" opacity="0.85"/>
+    <text x="152.3" y="96" text-anchor="middle" font-size="8" fill="#9c3273" font-family="system-ui">#1</text>
+    <!-- P2: 7000,9.93 → x=189.2, y=200-88.8=111.2 (FB Video) -->
+    <circle cx="189.2" cy="111.2" r="7" fill="#1a56db" opacity="0.85"/>
+    <!-- P3: 12000,11.54 → x=281.5, y=200-162.6=37.4 (IG Reel — PEAK) -->
+    <circle cx="281.5" cy="37.4" r="9" fill="#9c3273" opacity="0.95" stroke="#fff" stroke-width="2"/>
+    <text x="281.5" y="27" text-anchor="middle" font-size="9" font-weight="700" fill="#9c3273" font-family="system-ui">#3 ⭐11.54%</text>
+    <!-- P4: 18000,9.61 → x=392.3, y=200-74.9=125.1 (YT Video) -->
+    <circle cx="392.3" cy="125.1" r="7" fill="#c5221f" opacity="0.85"/>
+    <!-- P5: 4000,8.50 → x=133.8, y=200-23.1=176.9 (FB Image — LOWEST) -->
+    <circle cx="133.8" cy="176.9" r="7" fill="#1a56db" opacity="0.85"/>
+    <text x="133.8" y="192" text-anchor="middle" font-size="8" fill="#991b1b" font-family="system-ui">#5 lowest</text>
+    <!-- P6: 10000,10.95 → x=244.6, y=200-135.9=64.1 (IG Reel) -->
+    <circle cx="244.6" cy="64.1" r="7" fill="#9c3273" opacity="0.85"/>
+    <!-- P7: 22000,9.45 → x=466.2, y=200-66.9=133.1 (YT Short) -->
+    <circle cx="466.2" cy="133.1" r="7" fill="#c5221f" opacity="0.85"/>
+    <!-- P8: 8500,10.12 → x=216.9, y=200-97.3=102.7 (FB Video) -->
+    <circle cx="216.9" cy="102.7" r="7" fill="#1a56db" opacity="0.85"/>
+    <!-- P9: 6000,9.42 → x=170.8, y=200-65.6=134.4 (IG Image) -->
+    <circle cx="170.8" cy="134.4" r="7" fill="#9c3273" opacity="0.85"/>
+    <!-- P10: 25000,9.36 → x=521.5, y=200-62.9=137.1 (YT Video) -->
+    <circle cx="521.5" cy="137.1" r="7" fill="#c5221f" opacity="0.85"/>
+    <!-- P11: 15000,10.70 → x=337.0, y=200-124.6=75.4 (IG Reel) -->
+    <circle cx="337.0" cy="75.4" r="7" fill="#9c3273" opacity="0.85"/>
+    <!-- P12: 5000,9.00 → x=152.3, y=200-46.3=153.7 (FB Image) -->
+    <circle cx="152.3" cy="153.7" r="7" fill="#1a56db" opacity="0.85"/>
+    <!-- P13: 20000,9.15 → x=429.2, y=200-53.2=146.8 (YT Short) -->
+    <circle cx="429.2" cy="146.8" r="7" fill="#c5221f" opacity="0.85"/>
+    <!-- P14: 13000,9.73 → x="300.0", y=200-79.7=120.3 (IG Reel) -->
+    <circle cx="300.0" cy="120.3" r="7" fill="#9c3273" opacity="0.85"/>
+    <!-- P15: 9500,10.26 → x=235.4, y=200-104.6=95.4 (FB Video) -->
+    <circle cx="235.4" cy="95.4" r="7" fill="#1a56db" opacity="0.85"/>
+    <!-- Legend -->
+    <circle cx="75" cy="234" r="6" fill="#9c3273"/><text x="85" y="238" font-size="11" fill="#1f2328" font-family="system-ui">Instagram</text>
+    <circle cx="175" cy="234" r="6" fill="#c5221f"/><text x="185" y="238" font-size="11" fill="#1f2328" font-family="system-ui">YouTube</text>
+    <circle cx="260" cy="234" r="6" fill="#1a56db"/><text x="270" y="238" font-size="11" fill="#1f2328" font-family="system-ui">Facebook</text>
+  </svg>
+  <p class="chart-sub">No linear trend between views and engagement rate (r = −0.027). YouTube points (red) cluster at high views but near/below the avg rate line. Instagram Reels (purple, upper-left) achieve high rates with moderate views — proving quality beats quantity for engagement.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 7 — ML PREDICTION
+══════════════════════════════════════════════ -->
+<h2><span class="sec-num">7</span> Machine Learning — Predicting Engagement Rate</h2>
+<p class="section-intro">Linear Regression (Scikit-learn) trained on Views, Hashtags Count, and Followers to predict Engagement Rate.</p>
+
+<pre><span class="kw">from</span> sklearn.linear_model <span class="kw">import</span> LinearRegression
+<span class="kw">from</span> sklearn.metrics <span class="kw">import</span> r2_score, mean_absolute_error
+
+X = df[[<span class="kw">"Views"</span>, <span class="kw">"Hashtags_Count"</span>, <span class="kw">"Followers"</span>]]
+y = df[<span class="kw">"Engagement_Rate"</span>]
+
+model = LinearRegression().fit(X, y)
+
+<span class="cm"># Model equation:</span>
+<span class="cm"># Engagement_Rate ≈ 7.8001 + (-0.00014)*Views + 0.4148*Hashtags_Count + 0.000084*Followers</span>
+
+r2  = <span class="fn">r2_score</span>(y, model.predict(X))   <span class="cm"># → 0.5976</span>
+mae = <span class="fn">mean_absolute_error</span>(y, model.predict(X))  <span class="cm"># → 0.3972</span></pre>
+
+<div class="kpi-grid">
+  <div class="kpi"><div class="kpi-icon">📐</div><div class="kpi-label">R² Score</div><div class="kpi-value">0.598</div><div class="kpi-sub">Model explains 59.8% of variance</div></div>
+  <div class="kpi"><div class="kpi-icon">🎯</div><div class="kpi-label">Mean Abs Error</div><div class="kpi-value">0.397</div><div class="kpi-sub">Avg prediction error ±0.40%</div></div>
+  <div class="kpi"><div class="kpi-icon">🔑</div><div class="kpi-label">Hashtags Coeff</div><div class="kpi-value" style="color:#166534">+0.415</div><div class="kpi-sub">Strongest +ve predictor</div></div>
+  <div class="kpi"><div class="kpi-icon">📉</div><div class="kpi-label">Views Coeff</div><div class="kpi-value" style="color:#991b1b;font-size:16px">−0.00014</div><div class="kpi-sub">More views → slightly lower rate</div></div>
+  <div class="kpi"><div class="kpi-icon">➕</div><div class="kpi-label">Followers Coeff</div><div class="kpi-value" style="font-size:16px">+0.000084</div><div class="kpi-sub">Near-zero effect on rate</div></div>
+  <div class="kpi"><div class="kpi-icon">⚓</div><div class="kpi-label">Intercept</div><div class="kpi-value">7.80</div><div class="kpi-sub">Base engagement rate</div></div>
+</div>
+<div class="insight">
+  <strong>ML Insight:</strong> The model explains ~60% of engagement rate variance. <strong>Hashtag count (coeff +0.415)</strong> is the most actionable lever — each additional hashtag predicts ~0.41% higher rate. Views has a slight negative coefficient, confirming that broad reach does not drive interaction quality. The remaining ~40% unexplained variance is likely due to content quality, caption tone, and audience specificity — factors not captured in this dataset.
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 8 — RECOMMENDATIONS
+══════════════════════════════════════════════ -->
+<h2><span class="sec-num">8</span> Actionable Insights & Recommendations</h2>
+<div class="card">
+  <div class="rec"><span class="rec-num">1</span><div class="rec-text"><strong>Prioritize Instagram Reels.</strong> Reels achieve the highest engagement rate (10.73%) and the best shares-per-post ratio. Increase Reel production, especially for Entertainment and Lifestyle categories.</div></div>
+  <div class="rec"><span class="rec-num">2</span><div class="rec-text"><strong>Use 7–9 hashtags per post.</strong> Hashtags are the strongest predictor of engagement rate (r=0.635; ML coeff +0.415). Posts with 8–9 hashtags average 10.70%–11.54% rate vs only 8.50% at 2 hashtags.</div></div>
+  <div class="rec"><span class="rec-num">3</span><div class="rec-text"><strong>Post in the Evening (5+ PM) or Afternoon (12–5 PM).</strong> Evening/afternoon posts average 10.06%–10.10% rate vs 9.25% for morning posts — an ~0.85% improvement with zero content changes.</div></div>
+  <div class="rec"><span class="rec-num">4</span><div class="rec-text"><strong>Replace Facebook Image posts with Facebook Videos.</strong> All 4 worst posts are Images; Facebook Videos average 10.12%–10.26% rate — dramatically better. This is the fastest way to lift Facebook's performance.</div></div>
+  <div class="rec"><span class="rec-num">5</span><div class="rec-text"><strong>Use YouTube for reach, Instagram for engagement quality.</strong> YouTube's avg 21,250 views/post is ideal for brand awareness. Instagram's 10.41% avg rate is ideal for community building, conversions, and loyal audience development.</div></div>
+  <div class="rec"><span class="rec-num">6</span><div class="rec-text"><strong>Avoid Promotional content on small-follower platforms.</strong> Promotional posts average only 8.75% rate and both are on Facebook with 9K–11K followers. Promotional campaigns need a larger, warmer audience base.</div></div>
+  <div class="rec"><span class="rec-num">7</span><div class="rec-text"><strong>Focus on Entertainment and Lifestyle topics.</strong> Entertainment (10.15% avg rate, 7,595 total engagement) and Lifestyle (10.05%, 3,430) consistently outperform Educational (9.84%) and Promotional (8.75%) content.</div></div>
+  <div class="rec"><span class="rec-num">8</span><div class="rec-text"><strong>Grow followers to increase absolute engagement volume.</strong> Followers strongly correlate with Total Engagement (r=0.867). The YouTube channel (25K–32K followers) produces the highest raw engagement — growing it further will yield the largest gains.</div></div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     SECTION 9 — FINAL CONCLUSION
+══════════════════════════════════════════════ -->
+<h2><span class="sec-num">9</span> Final Conclusion</h2>
+
+<div class="conclusion-grid">
+  <div class="con-card"><div class="con-card-label">Platform — Total Engagement</div><div class="con-card-best">✅ Best: YouTube (7,980)</div><div class="con-card-worst">❌ Worst: Facebook (3,320)</div></div>
+  <div class="con-card"><div class="con-card-label">Platform — Engagement Rate</div><div class="con-card-best">✅ Best: Instagram (10.41%)</div><div class="con-card-worst">❌ Worst: YouTube (9.39%)</div></div>
+  <div class="con-card"><div class="con-card-label">Content Type — Rate</div><div class="con-card-best">✅ Best: Reel (10.73%)</div><div class="con-card-worst">❌ Worst: Image (9.25%)</div></div>
+  <div class="con-card"><div class="con-card-label">Content Category</div><div class="con-card-best">✅ Best: Entertainment (10.15%)</div><div class="con-card-worst">❌ Worst: Promotional (8.75%)</div></div>
+  <div class="con-card"><div class="con-card-label">Single Best Post</div><div class="con-card-best">✅ Post #3 — Instagram Reel (11.54%, 1,385 eng.)</div><div class="con-card-worst"></div></div>
+  <div class="con-card"><div class="con-card-label">Single Worst Post</div><div class="con-card-worst">❌ Post #5 — Facebook Image (8.5%, 340 eng.)</div><div class="con-card-best"></div></div>
+  <div class="con-card"><div class="con-card-label">Posting Time</div><div class="con-card-best">✅ Best: Evening/Afternoon (10.06–10.10%)</div><div class="con-card-worst">❌ Worst: Morning (9.25%)</div></div>
+  <div class="con-card"><div class="con-card-label">Top Engagement Rate Predictor</div><div class="con-card-best">✅ Hashtag Count (r = 0.635)</div><div class="con-card-worst">❌ Follower Count (r = −0.117)</div></div>
+</div>
+
+<div class="success" style="margin-top:16px">
+  <strong>Key Findings Summary:</strong>
+  <ol style="margin:8px 0 0 20px;line-height:2.0">
+    <li>YouTube generates the most raw engagement (45% share) due to larger follower bases, but Instagram delivers the best engagement rate — it has a more loyal, interactive community.</li>
+    <li>Reels outperform all other content formats in engagement rate (10.73%); Images consistently underperform across all platforms (9.25% rate, 80 total shares).</li>
+    <li>Hashtag count is the strongest and most actionable predictor of engagement rate (r=0.635; ML coeff +0.415 per hashtag). Posts with 8–9 hashtags achieve rates 2–3% above the minimum.</li>
+    <li>High views ≠ high engagement rate (r = −0.027). Reach and interaction quality are independent and must be optimized separately with different strategies.</li>
+    <li>Promotional content performs worst regardless of platform. Entertainment and Lifestyle topics drive the highest audience interaction.</li>
+    <li>The linear regression model (R²=0.598) confirms hashtags as the most actionable lever within the creator's direct control. The remaining 40% variance is driven by untracked factors such as content quality and audience affinity.</li>
+  </ol>
+</div>
+
+<footer>Made with IBM Bob</footer>
+</div>
+</body>
+</html>
